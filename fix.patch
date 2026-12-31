@@ -1,38 +1,52 @@
-diff --git a/linked-list.js b/linked-list.js
-index 17dca06..591b06a 100644
---- a/linked-list.js
-+++ b/linked-list.js
-@@ -111,6 +111,9 @@ LinkedList.prototype.shift = function() {
-   this.head = node.next;
-   this.size--;
+diff --git a/fibonacci-heap.js b/fibonacci-heap.js
+index 012151f..ffb6098 100644
+--- a/fibonacci-heap.js
++++ b/fibonacci-heap.js
+@@ -172,7 +172,7 @@ function link(heap, y, x) {
+  * @param {FibonacciHeap} heap - Target heap.
+  */
+ function consolidate(heap) {
+-  var A = new Array(heap.size),
++  var A = [],
+       nodes = consumeLinkedList(heap.root),
+       i, l, x, y, d, t;
  
-+  if (!this.size)
-+    this.tail = null;
-+
-   return node.item;
- };
+@@ -197,7 +197,7 @@ function consolidate(heap) {
+     A[d] = x;
+   }
  
-diff --git a/test/linked-list.js b/test/linked-list.js
-index ef05b63..8734c2c 100644
---- a/test/linked-list.js
-+++ b/test/linked-list.js
-@@ -57,6 +57,19 @@ describe('LinkedList', function() {
-     assert.strictEqual(list.first(), list.peek());
+-  for (i = 0; i < heap.size; i++) {
++  for (i = 0, l = A.length; i < l; i++) {
+     if (A[i] && heap.comparator(A[i].item, heap.min.item) <= 0)
+       heap.min = A[i];
+   }
+diff --git a/test/fibonacci-heap.js b/test/fibonacci-heap.js
+index 60fcaff..4d94cff 100644
+--- a/test/fibonacci-heap.js
++++ b/test/fibonacci-heap.js
+@@ -55,6 +55,25 @@ describe('FibonacciHeap', function() {
+     assert.strictEqual(heap.size, 0);
    });
  
-+  it('should clear the tail when shifting the last item.', function() {
-+    var list = new LinkedList();
-+    list.push(1);
++  it('should drain a larger heap in priority order after consolidation.', function() {
++    var heap = new FibonacciHeap(),
++        values = [],
++        i;
 +
-+    assert.strictEqual(list.shift(), 1);
-+    assert.strictEqual(list.size, 0);
-+    assert.strictEqual(list.first(), undefined);
-+    assert.strictEqual(list.last(), undefined);
++    for (i = 0; i < 2048; i++) {
++      var value = (i * 7919) % 4093;
++      heap.push(value);
++      values.push(value);
++    }
 +
-+    list.push(2);
-+    assert.strictEqual(list.last(), 2);
++    values.sort(function(a, b) { return a - b; });
++
++    for (i = 0; i < values.length; i++)
++      assert.strictEqual(heap.pop(), values[i]);
++
++    assert.strictEqual(heap.size, 0);
 +  });
 +
-   it('should be possible to shift the list.', function() {
-     var list = new LinkedList();
+   it('should be possible to create a max heap.', function() {
+     var heap = new MaxFibonacciHeap();
  
