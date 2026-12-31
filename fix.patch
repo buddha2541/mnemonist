@@ -1,111 +1,38 @@
-diff --git a/circular-buffer.js b/circular-buffer.js
-index 01f7694..67de2b8 100644
---- a/circular-buffer.js
-+++ b/circular-buffer.js
-@@ -116,7 +116,7 @@ CircularBuffer.from = function(iterable, ArrayClass, capacity) {
+diff --git a/linked-list.js b/linked-list.js
+index 17dca06..591b06a 100644
+--- a/linked-list.js
++++ b/linked-list.js
+@@ -111,6 +111,9 @@ LinkedList.prototype.shift = function() {
+   this.head = node.next;
+   this.size--;
  
-   var buffer = new CircularBuffer(ArrayClass, capacity);
++  if (!this.size)
++    this.tail = null;
++
+   return node.item;
+ };
  
--  if (iterables.isArrayLike(iterable)) {
-+  if (iterables.isArrayLike(iterable) && iterable.length <= capacity) {
-     var i, l;
- 
-     for (i = 0, l = iterable.length; i < l; i++)
-diff --git a/fixed-deque.js b/fixed-deque.js
-index dcd43f9..98172ab 100644
---- a/fixed-deque.js
-+++ b/fixed-deque.js
-@@ -334,7 +334,7 @@ FixedDeque.from = function(iterable, ArrayClass, capacity) {
- 
-   var deque = new FixedDeque(ArrayClass, capacity);
- 
--  if (iterables.isArrayLike(iterable)) {
-+  if (iterables.isArrayLike(iterable) && iterable.length <= capacity) {
-     var i, l;
- 
-     for (i = 0, l = iterable.length; i < l; i++)
-diff --git a/fixed-stack.js b/fixed-stack.js
-index c5b5f48..f39209b 100644
---- a/fixed-stack.js
-+++ b/fixed-stack.js
-@@ -218,7 +218,7 @@ FixedStack.from = function(iterable, ArrayClass, capacity) {
- 
-   var stack = new FixedStack(ArrayClass, capacity);
- 
--  if (iterables.isArrayLike(iterable)) {
-+  if (iterables.isArrayLike(iterable) && iterable.length <= capacity) {
-     var i, l;
- 
-     for (i = 0, l = iterable.length; i < l; i++)
-diff --git a/test/circular-buffer.js b/test/circular-buffer.js
-index 79be74c..3a3e1ad 100644
---- a/test/circular-buffer.js
-+++ b/test/circular-buffer.js
-@@ -273,6 +273,15 @@ describe('CircularBuffer', function() {
-     assert(buffer.toArray() instanceof Uint8Array);
+diff --git a/test/linked-list.js b/test/linked-list.js
+index ef05b63..8734c2c 100644
+--- a/test/linked-list.js
++++ b/test/linked-list.js
+@@ -57,6 +57,19 @@ describe('LinkedList', function() {
+     assert.strictEqual(list.first(), list.peek());
    });
  
-+  it('should support non-array iterables and respect a smaller capacity.', function() {
-+    var buffer = CircularBuffer.from(new Set([1, 2, 3]), Array, 3);
-+    assert.deepStrictEqual(buffer.toArray(), [1, 2, 3]);
++  it('should clear the tail when shifting the last item.', function() {
++    var list = new LinkedList();
++    list.push(1);
 +
-+    buffer = CircularBuffer.from([1, 2, 3, 4, 5], Array, 3);
-+    assert.strictEqual(buffer.size, 3);
-+    assert.deepStrictEqual(buffer.toArray(), [3, 4, 5]);
++    assert.strictEqual(list.shift(), 1);
++    assert.strictEqual(list.size, 0);
++    assert.strictEqual(list.first(), undefined);
++    assert.strictEqual(list.last(), undefined);
++
++    list.push(2);
++    assert.strictEqual(list.last(), 2);
 +  });
 +
-   it('should be possible to create a buffer from an arbitrary iterable.', function() {
-     var buffer = CircularBuffer.from([1, 2, 3], Array);
+   it('should be possible to shift the list.', function() {
+     var list = new LinkedList();
  
-diff --git a/test/fixed-deque.js b/test/fixed-deque.js
-index 826bf8c..0fa4b1d 100644
---- a/test/fixed-deque.js
-+++ b/test/fixed-deque.js
-@@ -215,6 +215,15 @@ describe('FixedDeque', function() {
-     assert(deque.toArray() instanceof Uint8Array);
-   });
- 
-+  it('should support non-array iterables and reject values beyond capacity.', function() {
-+    var deque = FixedDeque.from(new Set([1, 2, 3]), Array, 3);
-+    assert.deepStrictEqual(deque.toArray(), [1, 2, 3]);
-+
-+    assert.throws(function() {
-+      FixedDeque.from([1, 2, 3, 4, 5], Array, 3);
-+    }, /capacity/i);
-+  });
-+
-   it('should be possible to create a deque from an arbitrary iterable.', function() {
-     var deque = FixedDeque.from([1, 2, 3], Array);
- 
-diff --git a/test/fixed-stack.js b/test/fixed-stack.js
-index 5e60c70..370606e 100644
---- a/test/fixed-stack.js
-+++ b/test/fixed-stack.js
-@@ -114,6 +114,15 @@ describe('FixedStack', function() {
-     assert(stack.toArray() instanceof Uint8Array);
-   });
- 
-+  it('should support non-array iterables and reject values beyond capacity.', function() {
-+    var stack = FixedStack.from(new Set([1, 2, 3]), Array, 3);
-+    assert.deepStrictEqual(stack.toArray(), [3, 2, 1]);
-+
-+    assert.throws(function() {
-+      FixedStack.from([1, 2, 3, 4, 5], Array, 3);
-+    }, /capacity/i);
-+  });
-+
-   it('should be possible to create a stack from an arbitrary iterable.', function() {
-     var stack = FixedStack.from([1, 2, 3], Array);
- 
-diff --git a/utils/iterables.js b/utils/iterables.js
-index d95f701..aa71a11 100644
---- a/utils/iterables.js
-+++ b/utils/iterables.js
-@@ -87,6 +87,7 @@ function toArrayWithIndices(target) {
- /**
-  * Exporting.
-  */
-+exports.forEach = forEach;
- exports.isArrayLike = isArrayLike;
- exports.guessLength = guessLength;
- exports.toArray = toArray;
